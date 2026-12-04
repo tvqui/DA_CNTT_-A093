@@ -29,7 +29,6 @@ pnpm-debug.log*
 /.cache/
 /.tools/
 /dev/
-/data/*
 !/data/README.md
 /artifacts/
 /build/*

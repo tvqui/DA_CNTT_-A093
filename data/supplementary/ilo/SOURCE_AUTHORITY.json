@@ -1,0 +1,16 @@
+﻿{
+  "official_guidance": {
+    "source_type": "OFFICIAL_GUIDANCE",
+    "binding": false,
+    "canonical_legal_authority": false
+  },
+  "ilo": {
+    "source_type": "INTERNATIONAL_SUPPLEMENTARY",
+    "canonical_vietnamese_law": false,
+    "normlex_country_id": "103004"
+  },
+  "natlex_english_labor_code": {
+    "translation_status": "UNOFFICIAL",
+    "canonical": false
+  }
+}

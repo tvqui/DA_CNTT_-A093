@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" style="height:100%;">
+
+<head>
+    <meta charset="utf-8">
+    <title>Trang chủ</title>
+    <link rel="icon" type="image/x-icon" href="/landing-page/imgs/hdld.ico">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="/landing-page/js/bootstrap.min.js"></script>
+    <link href="/landing-page/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="/landing-page/css/styles.css?v=hero-counter-20260601c" rel="stylesheet" type="text/css" />
+    <style>
+        #hero {
+            position: relative;
+        }
+
+        #hero .container-xxxl {
+            position: relative;
+        }
+
+        #hero .hero-visits {
+            align-items: center;
+            color: #3D0006;
+            display: flex;
+            font-size: 12px;
+            font-weight: 500;
+            gap: 0;
+            line-height: 1;
+        }
+
+        #hero .hero-visits-desktop {
+            position: absolute;
+            right: calc(var(--bs-gutter-x) * .5);
+            top: 24px;
+            z-index: 3;
+        }
+
+        #hero .hero-visits label {
+            font-weight: 600;
+            margin: 0 8px 0 0;
+            white-space: nowrap;
+        }
+
+        #hero .hero-visits span {
+            background-color: rgba(255, 255, 255, 0.55);
+            border: 1px solid #fff;
+            border-radius: 3px;
+            display: inline-block;
+            height: 24px;
+            line-height: 22px;
+            margin-left: 4px;
+            text-align: center;
+            width: 24px;
+        }
+
+        #hero .hero-visits span:nth-last-child(3n) {
+            margin-left: 8px;
+        }
+
+        #hero .hero-visual {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            min-height: 520px;
+        }
+
+        #hero .hero-visual img {
+            height: auto;
+            max-height: 620px;
+            object-fit: contain;
+            width: 100%;
+        }
+
+        @media (max-width: 767.98px) {
+            #hero .hero-visits {
+                justify-content: flex-end;
+                padding-top: 16px;
+            }
+
+            #hero .hero-visual {
+                min-height: auto;
+            }
+        }
+    </style>
+
+
+    <link rel="stylesheet" type="text/css" href="/landing-page/css/animate.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+    <div id="container">
+        <header class="sticky-top" id="header">
+            <nav class="navbar navbar-expand-lg">
+                <div class="container-xxxl d-flex justify-items-center align-items-center">
+                    <button class="navbar-toggler d-block d-xl-none border-0 me-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbars" aria-controls="navbars" aria-expanded="false" aria-label="Toggle navigation">
+                        <img src="/landing-page/imgs/icon_bars.svg">
+                    </button>
+
+                    <a href="/landing-page/" class="d-flex align-items-center position-relative" id="navbrand">
+                            <img src="https://hdld-storage.moha.gov.vn/hop-dong-lao-dong-public/logo (1)_bb935d4e-2ed6-4bd9-b054-05e11e93c91a.svg">
+                    </a>
+
+                    <div class="text-end order-lg-last position-relative">
+                        <div class="d-none d-xl-block">
+                                <a href="https://hopdonglaodong.moha.gov.vn/Business/Hop-Dong-Lao-Dong" target="_blank" class="btn py-2 px-4 rounded-pill fw-500">Truy c&#x1EAD;p n&#x1EC1;n t&#x1EA3;ng</a>
+                        </div>
+                    </div>
+                    <div class="mx-lg-auto" id="navbarmain">
+                        <div class="collapse navbar-collapse" id="navbars">
+                            <button class="navbar-toggler d-block d-lg-none text-danger" type="button" data-bs-toggle="collapse" data-bs-target="#navbars" aria-controls="navbars" aria-expanded="true" aria-label="Toggle navigation">
+                                <img src="/landing-page/imgs/icon_close.svg">
+                            </button>
+                            <ul class="nav navbar-nav">
+                                    <li><a href="/landing-page/#" target="_self" class="nav-link px-3">Trang ch&#x1EE7;</a></li>
+                                    <li><a href="/landing-page/tin-tuc" target="_self" class="nav-link px-3">Tin t&#x1EE9;c - s&#x1EF1; ki&#x1EC7;n</a></li>
+                                    <li><a href="/landing-page/tai-lieu" target="_self" class="nav-link px-3">T&#xE0;i li&#x1EC7;u</a></li>
+                                    <li><a href="/landing-page/lien-he" target="_self" class="nav-link px-3">Li&#xEA;n h&#x1EC7;</a></li>
+                                    <li><a href="/landing-page/ncc-econtract" target="_self" class="nav-link px-3">NCC eContract</a></li>
+                            </ul>
+                            <div class="mt-4 px-3">
+                                <div class="d-block d-xl-none d-grid">
+                                        <a href="https://hopdonglaodong.moha.gov.vn/Business/Hop-Dong-Lao-Dong" target="_blank" class="btn py-2 rounded-pill fw-500">Truy c&#x1EAD;p n&#x1EC1;n t&#x1EA3;ng</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </nav>
+        </header>
+
+        <div id="hero" style="">
+            <div class="container-xxxl">
+                <div class="hero-visits hero-visits-desktop d-none d-md-flex">
+                    <label>Số lượt truy cập:</label>
+                    <div class="d-flex">
+                            <span>7</span>
+                            <span>1</span>
+                            <span>2</span>
+                            <span>2</span>
+                            <span>1</span>
+                            <span>4</span>
+                    </div>
+                </div>
+                <div class="row align-items-center">
+                    <div class="col-12 d-block d-md-none">
+                        <div class="hero-visits justify-content-end pt-3">
+                            <label>Số lượt truy cập:</label>
+                            <div class="d-flex">
+                                    <span>7</span>
+                                    <span>1</span>
+                                    <span>2</span>
+                                    <span>2</span>
+                                    <span>1</span>
+                                    <span>4</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 py-4 wow fadeInLeft">
+                        <div class="p-4 p-md-5 rounded-5 text">
+                            <div class="h1 fw-bold text-gradient">H&#x1EC7; th&#x1ED1;ng th&#xF4;ng tin ph&#x1EE5;c v&#x1EE5; qu&#x1EA3;n l&#xFD; nh&#xE0; n&#x1B0;&#x1EDB;c v&#x1EC1; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED;</div>
+                            <div class="h3 fw-bold t-red my-3">Th&#xF4;ng minh - An to&#xE0;n - Hi&#x1EC7;u qu&#x1EA3;</div>
+                            <div class="text-neutral-01"></div>
+                                <div class="mt-4"><a href="https://hopdonglaodong.moha.gov.vn/Business/Hop-Dong-Lao-Dong" class="btn btn-lg btn-gradient rounded-pill" target="_blank"><span class="px-3 px-md-4 fw-500">B&#x1EAF;t &#x111;&#x1EA7;u s&#x1EED; d&#x1EE5;ng</span><img src="/landing-page/imgs/arrow-right.svg"></a> </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 wow fadeInRight">
+                            <div class="hero-visual">
+                                <img src="https://hdld-storage.moha.gov.vn/hop-dong-lao-dong-public/hero_0f43c27c-a658-4698-8512-3ed642f4b071.png" alt="H&#x1EC7; th&#x1ED1;ng th&#xF4;ng tin ph&#x1EE5;c v&#x1EE5; qu&#x1EA3;n l&#xFD; nh&#xE0; n&#x1B0;&#x1EDB;c v&#x1EC1; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED;">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="bg01">
+            <div class="section wow fadeInUp" id="about">
+                <div class="container-xxxl">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 col-md-6 col-sm-4"><div class="d-none d-md-block"><img src="/landing-page/imgs/img-about.png"></div></div>
+                        <div class="col-lg-6 col-md-6 col-sm-12">
+                            <div class="h1 text-gradient fw-bold mb-3">Gi&#x1EDB;i thi&#x1EC7;u Trang ch&#x1EE7;</div>
+                            <div class="mb-5 text-neutral-02 text-justify">
+                                N&#x1EC1;n t&#x1EA3;ng h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; l&#xE0; h&#x1EC7; th&#x1ED1;ng th&#xF4;ng tin ph&#x1EE5;c v&#x1EE5; giao d&#x1ECB;ch h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; quy m&#xF4; l&#x1EDB;n, c&#xF3; ch&#x1EE9;c n&#x103;ng qu&#x1EA3;n l&#xFD; t&#x1EAD;p trung d&#x1EEF; li&#x1EC7;u v&#x1EC1; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; v&#xE0; cung c&#x1EA5;p c&#xE1;c d&#x1ECB;ch v&#x1EE5; d&#xF9;ng chung cho c&#xE1;c c&#x1A1; quan, t&#x1ED5; ch&#x1EE9;c, doanh nghi&#x1EC7;p, h&#x1EE3;p t&#xE1;c x&#xE3;, h&#x1ED9; gia &#x111;&#xEC;nh v&#xE0; c&#xE1; nh&#xE2;n tr&#xEA;n ph&#x1EA1;m vi c&#x1EA3; n&#x1B0;&#x1EDB;c.
+                            </div>
+                            <div class="note ">
+                                        <div class="mb-4 ps-4">
+                                            <div class="fw-bold t-yell">C&#x1A1; quan qu&#x1EA3;n l&#xFD; Nh&#xE0; n&#x1B0;&#x1EDB;c</div>
+                                            <div class="text-neutral-02">Qu&#x1EA3;n l&#xFD;, t&#x1ED5;ng h&#x1EE3;p, ph&#xE2;n t&#xED;ch d&#x1EEF; li&#x1EC7;u H&#x110;L&#x110; to&#xE0;n qu&#x1ED1;c th&#xFA;c &#x111;&#x1EA9;y chuy&#x1EC3;n &#x111;&#x1ED5;i s&#x1ED1; c&#xF4;ng t&#xE1;c qu&#x1EA3;n l&#xFD; Nh&#xE0; n&#x1B0;&#x1EDB;c h&#x1B0;&#x1EDB;ng &#x111;&#x1EBF;n x&#xE2;y d&#x1EF1;ng Ch&#xED;nh ph&#x1EE7; &#x111;i&#x1EC7;n t&#x1EED;, Ch&#xED;nh ph&#x1EE7; s&#x1ED1;.</div>
+                                        </div>
+                                        <div class="mb-4 ps-4">
+                                            <div class="fw-bold t-yell">Ng&#x1B0;&#x1EDD;i s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng</div>
+                                            <div class="text-neutral-02">Qu&#x1EA3;n l&#xFD;, t&#x1ED5;ng h&#x1EE3;p, ph&#xE2;n t&#xED;ch d&#x1EEF; li&#x1EC7;u H&#x110;L&#x110; hi&#x1EC7;n &#x111;&#x1EA1;i h&#xF3;a c&#xF4;ng t&#xE1;c qu&#x1EA3;n tr&#x1ECB; nh&#xE2;n s&#x1EF1;, th&#xFA;c &#x111;&#x1EA9;y n&#x103;ng su&#x1EA5;t lao &#x111;&#x1ED9;ng, ti&#x1EBF;t ki&#x1EC7;m chi ph&#xED;.&#xA;Chia s&#x1EBB;, s&#x1EED; d&#x1EE5;ng d&#x1EEF; li&#x1EC7;u h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; c&#x1EE7;a m&#xEC;nh t&#x1EEB; N&#x1EC1;n t&#x1EA3;ng h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; &#x111;&#x1EC3; b&#xE1;o c&#xE1;o v&#x1EC1; t&#xEC;nh h&#xEC;nh s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng, th&#x1EF1;c hi&#x1EC7;n c&#xE1;c th&#x1EE7; t&#x1EE5;c h&#xE0;nh ch&#xED;nh, giao d&#x1ECB;ch &#x111;i&#x1EC7;n t&#x1EED; c&#xF3; li&#xEA;n quan theo quy &#x111;&#x1ECB;nh ph&#xE1;p lu&#x1EAD;t.</div>
+                                        </div>
+                                        <div class="ps-4">
+                                            <div class="fw-bold t-yell">Ng&#x1B0;&#x1EDD;i lao &#x111;&#x1ED9;ng</div>
+                                            <div class="text-neutral-02">Theo d&#xF5;i, gi&#xE1;m s&#xE1;t t&#xEC;nh h&#xEC;nh th&#x1EF1;c hi&#x1EC7;n H&#x110;L&#x110;, n&#xE2;ng cao kh&#x1EA3; n&#x103;ng b&#x1EA3;o v&#x1EC7; quy&#x1EC1;n v&#xE0; l&#x1EE3;i &#xED;ch ch&#xED;nh &#x111;&#xE1;ng.&#xA;Chia s&#x1EBB;, s&#x1EED; d&#x1EE5;ng d&#x1EEF; li&#x1EC7;u h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; c&#x1EE7;a m&#xEC;nh t&#x1EEB; N&#x1EC1;n t&#x1EA3;ng h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; &#x111;&#x1EC3; th&#x1EF1;c hi&#x1EC7;n c&#xE1;c th&#x1EE7; t&#x1EE5;c h&#xE0;nh ch&#xED;nh, giao d&#x1ECB;ch &#x111;i&#x1EC7;n t&#x1EED; c&#xF3; li&#xEA;n quan theo quy &#x111;&#x1ECB;nh ph&#xE1;p lu&#x1EAD;t.</div>
+                                        </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section " id="legal">
+                <div class="container-xxxl">
+                    <div class="text-center mb-5 wow fadeInDown" style="max-width: 860px; margin-right: auto; margin-left: auto;">
+                        <div class="h1 fw-bold text-gradient">C&#x103;n c&#x1EE9; ph&#xE1;p l&#xFD;</div>
+                        <div class="text-neutral-02">Danh s&#xE1;ch v&#x103;n b&#x1EA3;n ph&#xE1;p l&#xFD;</div>
+                    </div>
+                    <div class="courselist-item" style="">
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ngh&#x1ECB; quy&#x1EBF;t s&#x1ED1; 57-NQ/TW </a>
+                                    </div>
+                                    <div class="text-dark small">Ngh&#x1ECB; quy&#x1EBF;t c&#x1EE7;a B&#x1ED9; ch&#xED;nh tr&#x1ECB; v&#x1EC1; &#x111;&#x1ED9;t ph&#xE1; ph&#xE1;t tri&#x1EC3;n khoa h&#x1ECD;c, c&#xF4;ng ngh&#x1EC7;, &#x111;&#x1ED5;i m&#x1EDB;i, s&#xE1;ng t&#x1EA1;o v&#xE0; chuy&#x1EC3;n &#x111;&#x1ED5;i s&#x1ED1; qu&#x1ED1;c gia </div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ngh&#x1ECB; quy&#x1EBF;t s&#x1ED1; 71/NQ-CP</a>
+                                    </div>
+                                    <div class="text-dark small">S&#x1EED;a &#x111;&#x1ED5;i, b&#x1ED5; sung c&#x1EAD;p nh&#x1EAD;t Ch&#x1B0;&#x1A1;ng tr&#xEC;nh h&#xE0;nh &#x111;&#x1ED9;ng c&#x1EE7;a Ch&#xED;nh ph&#x1EE7; th&#x1EF1;c hi&#x1EC7;n Ngh&#x1ECB; quy&#x1EBF;t s&#x1ED1; 57-NQ/TW v&#x1EC1; &#x111;&#x1ED9;t ph&#xE1; ph&#xE1;t tri&#x1EC3;n khoa h&#x1ECD;c, c&#xF4;ng ngh&#x1EC7;, &#x111;&#x1ED1;i m&#x1EDB;i s&#xE1;ng t&#x1EA1;o v&#xE0; chuy&#x1EC3;n &#x111;&#x1ED5;i s&#x1ED1; qu&#x1ED1;c gia</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ngh&#x1ECB; quy&#x1EBF;t s&#x1ED1; 214/N&#x110;-CP</a>
+                                    </div>
+                                    <div class="text-dark small">Ban h&#xE0;nh k&#x1EBF; ho&#x1EA1;ch h&#xE0;nh &#x111;&#x1ED9;ng c&#x1EE7;a Ch&#xED;nh ph&#x1EE7; v&#x1EC1; th&#xFA;c &#x111;&#x1EA9;y t&#x1EA1;o l&#x1EAD;p d&#x1EEF; li&#x1EC7;u ph&#x1EE5;c v&#x1EE5; chuy&#x1EC3;n &#x111;&#x1ED5;i s&#x1ED1; to&#xE0;n di&#x1EC7;n</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">B&#x1ED9; lu&#x1EAD;t Lao &#x111;&#x1ED9;ng 2019</a>
+                                    </div>
+                                    <div class="text-dark small">Quy &#x111;&#x1ECB;nh v&#x1EC1; ti&#xEA;u chu&#x1EA9;n lao &#x111;&#x1ED9;ng, h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng, quy&#x1EC1;n l&#x1EE3;i v&#xE0; ngh&#x129;a v&#x1EE5; c&#x1EE7;a NL&#x110;/NSDL&#x110;</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ngh&#x1ECB; &#x111;&#x1ECB;nh 145/2020/N&#x110;-CP</a>
+                                    </div>
+                                    <div class="text-dark small">Quy &#x111;&#x1ECB;nh chi ti&#x1EBF;t v&#xE0; h&#x1B0;&#x1EDB;ng d&#x1EAB;n thi h&#xE0;nh m&#x1ED9;t s&#x1ED1; &#x111;i&#x1EC1;u c&#x1EE7;a B&#x1ED9; lu&#x1EAD;t Lao &#x111;&#x1ED9;ng v&#x1EC1; &#x111;i&#x1EC1;u ki&#x1EC7;n lao &#x111;&#x1ED9;ng v&#xE0; quan h&#x1EC7; lao &#x111;&#x1ED9;ng </div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Quy&#x1EBF;t &#x111;&#x1ECB;nh s&#x1ED1; 416/Q&#x110;-BNV</a>
+                                    </div>
+                                    <div class="text-dark small">K&#x1EBF; ho&#x1EA1;ch th&#x1EF1;c hi&#x1EC7;n ngh&#x1ECB; quy&#x1EBF;t 71/NQ-CP c&#x1EE7;a Ch&#xED;nh ph&#x1EE7; s&#x1EED;a &#x111;&#x1ED5;i, b&#x1ED5; sung c&#x1EAD;p nh&#x1EAD;t Ch&#x1B0;&#x1A1;ng tr&#xEC;nh h&#xE0;nh &#x111;&#x1ED9;ng th&#x1EF1;c hi&#x1EC7;n Ngh&#x1ECB; quy&#x1EBF;t s&#x1ED1; 57-NQ/TW</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ch&#x1EC9; th&#x1ECB; s&#x1ED1; 07/CT-TTg</a>
+                                    </div>
+                                    <div class="text-dark small">&#x110;&#x1EA9;y m&#x1EA1;nh tri&#x1EC3;n khai &#x110;&#x1EC1; &#xE1;n ph&#xE1;t tri&#x1EC3;n &#x1EE9;ng d&#x1EE5;ng d&#x1EEF; li&#x1EC7;u v&#x1EC1; d&#xE2;n c&#x1B0;, &#x111;&#x1ECB;nh danh v&#xE0; x&#xE1;c th&#x1EF1;c &#x111;i&#x1EC7;n t&#x1EED; ph&#x1EE5;c v&#x1EE5; C&#x110;S Qu&#x1ED1;c gia</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Ngh&#x1ECB; &#x111;&#x1ECB;nh s&#x1ED1; 337/2025/N&#x110;-CP</a>
+                                    </div>
+                                    <div class="text-dark small">Quy &#x111;&#x1ECB;nh v&#x1EC1; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED;</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="inner p-3 rounded-bottom-4 text-center h-100">
+                                    <div class="mb-3"><img src="/landing-page/imgs/icon_file-tick.svg"></div>
+                                    <div class="h5 fw-bold text-dark">
+                                            <a href="/landing-page/#" target="_blank" class="text-dark">Th&#xF4;ng t&#x1B0; s&#x1ED1; 08/2026/TT-BNV</a>
+                                    </div>
+                                    <div class="text-dark small">Quy &#x111;&#x1ECB;nh chi ti&#x1EBF;t v&#xE0; h&#x1B0;&#x1EDB;ng d&#x1EAB;n thi h&#xE0;nh m&#x1ED9;t s&#x1ED1; &#x111;i&#x1EC1;u c&#x1EE7;a ngh&#x1ECB; &#x111;&#x1ECB;nh s&#x1ED1; 337/2025/N&#x110;-CP ng&#xE0;y 24 th&#xE1;ng 12 n&#x103;m 2025 c&#x1EE7;a ch&#xED;nh ph&#x1EE7; quy &#x111;&#x1ECB;nh v&#x1EC1; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED;</div>
+                                </div>
+                            </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="section wow fadeInUp" id="features">
+            <div class="bg">
+                <div class="container-xxxl">
+                    <div class="row">
+                        <div class="col-lg-5 col-md-6 wow fadeInLeft">
+                            <div class="mb-4">
+                                <div class="h1 fw-bold text-gradient">T&#xED;nh n&#x103;ng n&#x1ED5;i b&#x1EAD;t</div>
+                                <div class="text-neutral-02">Danh s&#xE1;ch t&#xED;nh n&#x103;ng ch&#xED;nh</div>
+                            </div>
+                            <div class="img"><img src="/landing-page/imgs/feature.png"></div>
+                        </div>
+                        <div class="col-lg-7 col-md-6 wow fadeInRight">
+                            <div class="row g-3 row-cols-lg-3 row-cols-md-2 row-cols-sm-1 row-cols-1">
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="inner h-100">
+                                                <div class="h4 fw-bold text-dark mb-3">Tra c&#x1EE9;u v&#xE0; chia s&#x1EBB; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng</div>
+                                                <div class="small text-dark">Tra c&#x1EE9;u nhanh ch&#xF3;ng th&#xF4;ng tin h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng. Cho ph&#xE9;p ng&#x1B0;&#x1EDD;i lao &#x111;&#x1ED9;ng v&#xE0; ng&#x1B0;&#x1EDD;i s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng th&#x1EF1;c hi&#x1EC7;n chia s&#x1EBB; h&#x1EE3;p &#x111;&#x1ED3;ng &#x111;i&#x1EC7;n t&#x1EED; &#x111;&#x1EC3; th&#x1EF1;c hi&#x1EC7;n c&#xE1;c th&#x1EE7; t&#x1EE5;c h&#xE0;nh ch&#xED;nh.</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="inner h-100">
+                                                <div class="h4 fw-bold text-dark mb-3">Qu&#x1EA3;n l&#xFD; t&#x1EAD;p trung v&#xE0; cung c&#x1EA5;p d&#x1ECB;ch v&#x1EE5; d&#xF9;ng chung</div>
+                                                <div class="small text-dark">L&#x1B0;u tr&#x1EEF; v&#xE0; qu&#x1EA3;n l&#xFD; h&#x1EE3;p &#x111;&#x1ED3;ng tr&#xEA;n n&#x1EC1;n t&#x1EA3;ng &#x111;&#xE1;m m&#xE2;y</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="inner h-100">
+                                                <div class="h4 fw-bold text-dark mb-3">B&#xE1;o c&#xE1;o th&#x1ED1;ng k&#xEA;</div>
+                                                <div class="small text-dark">Ph&#xE2;n t&#xED;ch d&#x1EEF; li&#x1EC7;u h&#x1EE3;p &#x111;&#x1ED3;ng theo th&#x1EDD;i gian th&#x1EF1;c</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="inner h-100">
+                                                <div class="h4 fw-bold text-dark mb-3">Th&#xF4;ng b&#xE1;o t&#x1EF1; &#x111;&#x1ED9;ng</div>
+                                                <div class="small text-dark">Nh&#x1EAF;c nh&#x1EDF; th&#x1EDD;i h&#x1EA1;n h&#x1EE3;p &#x111;&#x1ED3;ng v&#xE0; c&#xE1;c s&#x1EF1; ki&#x1EC7;n quan tr&#x1ECD;ng</div>
+                                            </div>
+                                        </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="section wow fadeInUp" id="benefit">
+            <div class="container-xxxl">
+                <div class="text-center mb-5" style="max-width: 800px; margin-right: auto; margin-left: auto;">
+                    <div class="h1 fw-bold text-gradient">L&#x1EE3;i &#xED;ch mang l&#x1EA1;i</div>
+                    <div class="text-neutral-02">3 nh&#xF3;m &#x111;&#x1ED1;i t&#x1B0;&#x1EE3;ng th&#x1EE5; h&#x1B0;&#x1EDF;ng</div>
+                </div>
+                <div class="row g-3">
+                            <div class="col-lg-4 col-md-6">
+                                <div class="inner rounded-4">
+                                    <div class="text nhanuoc">
+                                        <div class="h4 fw-bold mb-3 text-dark">L&#x1EE3;i &#xED;ch cho C&#x1A1; quan qu&#x1EA3;n l&#xFD; Nh&#xE0; n&#x1B0;&#x1EDB;c </div>
+                                        <ul class="small m-0 p-0">
+                                                <li>Qu&#x1EA3;n l&#xFD; hi&#x1EC7;u qu&#x1EA3; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED;</li>
+                                                <li>H&#x1ED7; tr&#x1EE3; ph&#xE2;n t&#xED;ch, b&#xE1;o c&#xE1;o x&#xE2;y d&#x1EF1;ng ch&#xED;nh s&#xE1;ch lao &#x111;&#x1ED9;ng</li>
+                                                <li>T&#x103;ng c&#x1B0;&#x1EDD;ng gi&#xE1;m s&#xE1;t th&#x1EF1;c hi&#x1EC7;n ch&#xED;nh s&#xE1;ch lao &#x111;&#x1ED9;ng</li>
+                                                <li>Ph&#xE1;t tri&#x1EC3;n th&#x1ECB; tr&#x1B0;&#x1EDD;ng lao &#x111;&#x1ED9;ng minh b&#x1EA1;ch, hi&#x1EC7;n &#x111;&#x1EA1;i</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                                <div class="inner rounded-4">
+                                    <div class="text doanhnghiep">
+                                        <div class="h4 fw-bold mb-3 text-dark">L&#x1EE3;i &#xED;ch cho Ng&#x1B0;&#x1EDD;i s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng</div>
+                                        <ul class="small m-0 p-0">
+                                                <li>Thu&#x1EAD;n l&#x1EE3;i trong vi&#x1EC7;c gi&#x1EA3;i quy&#x1EBF;t th&#x1EE7; t&#x1EE5;c h&#xE0;nh ch&#xED;nh</li>
+                                                <li>Qu&#x1EA3;n l&#xFD; h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng hi&#x1EC7;u qu&#x1EA3;</li>
+                                                <li>H&#x1ED7; tr&#x1EE3; th&#x1EF1;c hi&#x1EC7;n tr&#xE1;ch nhi&#x1EC7;m b&#xE1;o c&#xE1;o &#x111;&#x1ED1;i v&#x1EDB;i c&#x1A1; quan qu&#x1EA3;n l&#xFD; Nh&#xE0; n&#x1B0;&#x1EDB;c</li>
+                                                <li>Qu&#x1EA3;n l&#xFD;, s&#x1EED; d&#x1EE5;ng ngu&#x1ED3;n nh&#xE2;n l&#x1EF1;c hi&#x1EC7;u qu&#x1EA3;</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                                <div class="inner rounded-4">
+                                    <div class="text nld">
+                                        <div class="h4 fw-bold mb-3 text-dark">L&#x1EE3;i &#xED;ch cho Ng&#x1B0;&#x1EDD;i lao &#x111;&#x1ED9;ng</div>
+                                        <ul class="small m-0 p-0">
+                                                <li>B&#x1EA3;o v&#x1EC7; quy&#x1EC1;n l&#x1EE3;i t&#x1ED1;t h&#x1A1;n</li>
+                                                <li>Tra c&#x1EE9;u th&#xF4;ng tin d&#x1EC5; d&#xE0;ng</li>
+                                                <li>T&#x103;ng c&#x1B0;&#x1EDD;ng vi&#x1EC7;c gi&#xE1;m s&#xE1;t th&#x1EF1;c hi&#x1EC7;n tr&#xE1;ch nhi&#x1EC7;m c&#x1EE7;a ng&#x1B0;&#x1EDD;i s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng</li>
+                                                <li>Thu&#x1EAD;n l&#x1EE3;i trong vi&#x1EC7;c gi&#x1EA3;i quy&#x1EBF;t c&#xE1;c th&#x1EE7; t&#x1EE5;c h&#xE0;nh ch&#xED;nh</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="section wow fadeInUp" id="business">
+            <div class="container-xxxl">
+                <div class="rounded-5">
+                    <div class="inner rounded-5">
+                        <div class="mb-5 text-light">
+                            <div class="h1 fw-bold">Lu&#x1ED3;ng nghi&#x1EC7;p v&#x1EE5;</div>
+                            <div>4 b&#x1B0;&#x1EDB;c quy tr&#xEC;nh</div>
+                        </div>
+                        <ol class="">
+                                    <li class="d-flex">
+                                        <div class="number">1</div>
+                                        <div>
+                                            <div class="fw-bold h1">Ng&#x1B0;&#x1EDD;i lao &#x111;&#x1ED9;ng / Ng&#x1B0;&#x1EDD;i s&#x1EED; d&#x1EE5;ng lao &#x111;&#x1ED9;ng</div>
+                                            <div class="text-light">K&#xFD; k&#x1EBF;t h&#x1EE3;p &#x111;&#x1ED3;ng lao &#x111;&#x1ED9;ng &#x111;i&#x1EC7;n t&#x1EED; &#xA;</div>
+                                        </div>
+                                    </li>
+                                    <li class="">
+                                        <div class="number">2</div>
+                                        <div>
+                                            <div class="fw-bold h1">Nh&#xE0; cung c&#x1EA5;p eContract</div>
+                                            <div class="text-light">X&#x1EED; l&#xFD; v&#xE0; x&#xE1;c th&#x1EF1;c h&#x1EE3;p &#x111;&#x1ED3;ng &#x111;i&#x1EC7;n t&#x1EED;&#xA;</div>
+                                        </div>
+                                    </li>
+                                    <li class="">
+                                        <div class="number">3</div>
+                                        <div>
+                                            <div class="fw-bold h1">N&#x1EC1;n t&#x1EA3;ng H&#x110;L&#x110; &#x111;i&#x1EC7;n t&#x1EED;</div>
+                                            <div class="text-light">Ti&#x1EBF;p nh&#x1EAD;n, x&#x1EED; l&#xFD; v&#xE0; l&#x1B0;u tr&#x1EEF; d&#x1EEF; li&#x1EC7;u&#xA;</div>
+                                        </div>
+                                    </li>
+                                    <li class="">
+                                        <div class="number">4</div>
+                                        <div>
+                                            <div class="fw-bold h1">B&#x1ED9;/S&#x1EDF; N&#x1ED9;i V&#x1EE5;</div>
+                                            <div class="text-light">Qu&#x1EA3;n l&#xFD;, gi&#xE1;m s&#xE1;t v&#xE0; th&#x1ED1;ng k&#xEA;&#xA;</div>
+                                        </div>
+                                    </li>
+                        </ol>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bg_all">
+            <div class="section wow fadeInUp" id="technology">
+                <div class="container-xxxl">
+                    <div class="text-center mb-5" style="max-width: 800px; margin-right: auto; margin-left: auto;">
+                        <div class="h1 fw-bold text-gradient">C&#xF4;ng ngh&#x1EC7; &amp; B&#x1EA3;o m&#x1EAD;t</div>
+                        <div class="text-neutral-02">C&#xE1;c c&#xF4;ng ngh&#x1EC7; s&#x1EED; d&#x1EE5;ng</div>
+                    </div>
+                    <div class="row g-3 row-cols-lg-5 row-cols-md-2 row-cols-sm-2 row-cols-1">
+                                <div class="col">
+                                    <div class="inner ">
+                                        <div class="h5 fw-bold text-dark mb-3">K&#x1EBF;t n&#x1ED1;i VNeID x&#xE1;c th&#x1EF1;c &#x111;&#x1ECB;nh danh </div>
+                                        <div class="text-dark small">T&#xED;ch h&#x1EE3;p v&#x1EDB;i h&#x1EC7; th&#x1ED1;ng &#x111;&#x1ECB;nh danh &#x111;i&#x1EC7;n t&#x1EED; qu&#x1ED1;c gia VNeID</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="inner ">
+                                        <div class="h5 fw-bold text-dark mb-3">API chu&#x1EA9;n v&#x1EDB;i nh&#xE0; cung c&#x1EA5;p eContract</div>
+                                        <div class="text-dark small">Giao di&#x1EC7;n l&#x1EAD;p tr&#xEC;nh &#x1EE9;ng d&#x1EE5;ng chu&#x1EA9;n h&#xF3;a cho t&#xED;ch h&#x1EE3;p</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="inner ">
+                                        <div class="h5 fw-bold text-dark mb-3">T&#xED;ch h&#x1EE3;p d&#x1EEF; li&#x1EC7;u d&#xE2;n c&#x1B0;, BHXH, thu&#x1EBF;</div>
+                                        <div class="text-dark small">Li&#xEA;n th&#xF4;ng v&#x1EDB;i c&#xE1;c c&#x1A1; s&#x1EDF; d&#x1EEF; li&#x1EC7;u qu&#x1ED1;c gia</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="inner ">
+                                        <div class="h5 fw-bold text-dark mb-3">ATTT c&#x1EA5;p &#x111;&#x1ED9; 3&#x2B;</div>
+                                        <div class="text-dark small">&#x110;&#x1EA3;m b&#x1EA3;o an to&#xE0;n th&#xF4;ng tin theo ti&#xEA;u chu&#x1EA9;n cao nh&#x1EA5;t</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="inner ">
+                                        <div class="h5 fw-bold text-dark mb-3">Log &amp; gi&#xE1;m s&#xE1;t an ninh m&#x1EA1;ng</div>
+                                        <div class="text-dark small">H&#x1EC7; th&#x1ED1;ng ghi log v&#xE0; gi&#xE1;m s&#xE1;t an ninh m&#x1EA1;ng 24/7</div>
+                                    </div>
+                                </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section wow fadeInUp" id="commit">
+                <div class="container-xxxl py-5">
+                    <div class="text-center mb-5" style="max-width: 800px; margin-right: auto; margin-left: auto;">
+                        <div class="h1 fw-bold text-gradient">Cam k&#x1EBF;t b&#x1EA3;o m&#x1EAD;t</div>
+                        <div class="text-neutral-02">KPI v&#xE0; ch&#x1EC9; s&#x1ED1; tin c&#x1EAD;y</div>
+                    </div>
+                    <div class="p-5 pt-0 rounded-bottom-4">
+
+                        <div class="row g-3 row-cols-md-3 row-cols-sm-3 row-cols-1">
+                                    <div class="col">
+                                        <div class="inner">
+                                            <div class="fw-bold number">99.9%</div>
+                                            <div class="h5 text-neutral-01">Uptime</div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="inner">
+                                            <div class="fw-bold number">256-bit</div>
+                                            <div class="h5 text-neutral-01">M&#xE3; h&#xF3;a</div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="inner">
+                                            <div class="fw-bold number">ISO 27001</div>
+                                            <div class="h5 text-neutral-01">Ch&#x1EE9;ng nh&#x1EAD;n</div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="inner">
+                                            <div class="fw-bold number">24/7</div>
+                                            <div class="h5 text-neutral-01">H&#x1ED7; tr&#x1EE3;</div>
+                                        </div>
+                                    </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer id="footer">
+            <div class="inner">
+                <div class="container-xxxl pt-5">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-6 mb-3">
+                                <div class=""><img src="https://hdld-storage.moha.gov.vn/hop-dong-lao-dong-public/logo_ft_9e19df0f-7594-435c-9353-92196c792c9c.svg"></div>
+
+                            <address>
+                                    <div class="my-3 small">Đơn vị quản trị vận hành:  C&#x1EE5;c Ti&#x1EC1;n l&#x1B0;&#x1A1;ng v&#xE0; B&#x1EA3;o hi&#x1EC3;m x&#xE3; h&#x1ED9;i thu&#x1ED9;c B&#x1ED9; N&#x1ED9;i v&#x1EE5;</div>
+                                    <p><img src="/landing-page/imgs/location.svg" class="me-2">S&#x1ED1; 8 T&#xF4;n Th&#x1EA5;t Thuy&#x1EBF;t, C&#x1EA7;u Gi&#x1EA5;y, H&#xE0; N&#x1ED9;i</p>
+                                <p><img src="/landing-page/imgs/call.svg" class="me-2">0928.636.668</p>
+                                <p><img src="/landing-page/imgs/sms.svg" class="me-2">hopdonglaodong@moha.gov.vn</p>
+                            </address>
+                        </div>
+                        <div class="col-md-2 col-sm-3">
+                            <div class="h6 fw-bold">Liên kết nhanh</div>
+                            <hr>
+                            <ul class="m-0 p-0">
+                                        <li><a href="/landing-page/#about" target="_self" class="small">Gi&#x1EDB;i thi&#x1EC7;u Trang ch&#x1EE7;</a></li>
+                                        <li><a href="/landing-page/tin-tuc" target="_self" class="small">Tin t&#x1EE9;c - S&#x1EF1; ki&#x1EC7;n</a></li>
+                                        <li><a href="/landing-page/tai-lieu" target="_self" class="small">T&#xE0;i li&#x1EC7;u</a></li>
+                                        <li><a href="/landing-page/lien-he" target="_self" class="small">Li&#xEA;n h&#x1EC7;</a></li>
+                                        <li><a href="/landing-page/ncc-econtract" target="_self" class="small">Danh s&#xE1;ch NCC eContract</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-2 col-sm-3 offset-md-1">
+                            <div class="h6 fw-bold">Các bên liên quan</div>
+                            <hr>
+                                    <div class="mb-2">
+                                        <a href="https://moha.gov.vn" target="_blank" title="B&#x1ED9; N&#x1ED9;i v&#x1EE5;">
+                                                <img src="https://hdld-storage.moha.gov.vn/hop-dong-lao-dong-public/logo_snv_47f6d24e-7e77-4632-a316-9dd4c11c1f42.png" height="44px" alt="B&#x1ED9; N&#x1ED9;i v&#x1EE5;">
+                                        </a>
+                                    </div>
+                                    <div class="mb-2">
+                                        <a href="https://vieclam.gov.vn" target="_blank" title="S&#xE0;n giao d&#x1ECB;ch vi&#x1EC7;c l&#xE0;m qu&#x1ED1;c gia ">
+                                                <img src="https://hdld-storage.moha.gov.vn/hop-dong-lao-dong-public/logo_svl_901f766d-edd0-4550-a3c5-7a8f5ba77662.png" height="44px" alt="S&#xE0;n giao d&#x1ECB;ch vi&#x1EC7;c l&#xE0;m qu&#x1ED1;c gia ">
+                                        </a>
+                                    </div>
+                        </div>
+
+                    </div>
+                    <hr>
+                    <div class="text-center py-2" id="copyright">&#xA9; 2025 B&#x1ED9; N&#x1ED9;i v&#x1EE5; (C&#x1EE5;c Ti&#x1EC1;n l&#x1B0;&#x1A1;ng v&#xE0; B&#x1EA3;o hi&#x1EC3;m x&#xE3; h&#x1ED9;i) - N&#x1EC1;n t&#x1EA3;ng H&#x1EE3;p &#x111;&#x1ED3;ng Lao &#x111;&#x1ED9;ng &#x110;i&#x1EC7;n t&#x1EED;. T&#x1EA5;t c&#x1EA3; quy&#x1EC1;n &#x111;&#x1B0;&#x1EE3;c b&#x1EA3;o l&#x1B0;u.</div>
+                </div>
+            </div>
+
+        </footer>
+
+    </div>
+    <!---->
+    <!---->
+
+    <script type="text/javascript" src="/landing-page/js/wow/wow.min.js"></script>
+    <script src="/landing-page/js/smooth-scroll.js"></script>
+    <script type="text/javascript" src="/landing-page/js/owl.carousel.min.js"></script>
+
+    <script type="text/javascript">
+        smoothScroll.init({
+            speed: 1000,
+            easing: 'easeInOutCubic',
+            offset: 80,
+            updateURL: false
+
+        });
+        new WOW().init();
+
+    </script>
+
+    <script>
+        $(document).ready(function() {
+        $('.courselist-item').owlCarousel({
+            loop: true,
+            margin: 0,
+            autoplay: true,
+            autoPlaySpeed: 5000,
+            autoPlayTimeout: 5000,
+            autoplayHoverPause: true,
+            responsiveClass: true,
+            responsive: {
+            0: {
+                items: 1,
+                nav: true
+            },
+            576: {
+                items:2,
+                nav: true
+            },
+            768: {
+                items:3,
+                nav: true
+            },
+            1000: {
+                items: 4,
+                nav: false,
+                loop: false,
+                margin: 1,
+            }
+            }
+        })
+        })
+    </script>
+
+</body>
+
+
+</html>
