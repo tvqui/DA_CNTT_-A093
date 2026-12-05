@@ -88,6 +88,7 @@ Desktop.ini
 
 # Archived reports not part of the current documentation index
 /docs/archive/
+/data.zip
 /docs/online/architecture_audit.md
 /docs/online/completion_report.md
 /docs/online/legalgraphrag_review.md

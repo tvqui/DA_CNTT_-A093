@@ -369,6 +369,36 @@ def qa_metrics(result, question, corpus):
             'reported_tasks': len(result.get('parts', []))}
 
 
+def answerability_class(expected, actual):
+    """Map output disposition to the Gold answerability class, not legal correctness."""
+    if expected == 'ANSWERABLE':
+        return 'ANSWERABLE' if actual in {'SUFFICIENT', 'ANSWERABLE', 'PARTIAL_ALLOWED'} else 'NEED_MORE_FACTS' if actual == 'NEED_MORE_FACTS' else 'INSUFFICIENT_EVIDENCE'
+    if expected == 'NEED_MORE_FACTS':
+        return 'NEED_MORE_FACTS' if actual == 'NEED_MORE_FACTS' else 'ANSWERABLE' if actual in {'SUFFICIENT', 'ANSWERABLE', 'PARTIAL_ALLOWED'} else 'INSUFFICIENT_EVIDENCE'
+    if expected == 'INSUFFICIENT_EVIDENCE':
+        return 'INSUFFICIENT_EVIDENCE' if actual in {'INSUFFICIENT_EVIDENCE', 'ABSTAIN'} else 'NEED_MORE_FACTS' if actual == 'NEED_MORE_FACTS' else 'ANSWERABLE'
+    return None
+
+
+def answerability_scores(records):
+    pairs = [(r.get('expected_status'), answerability_class(r.get('expected_status'),
+              r.get('result', {}).get('answer_status'))) for r in records
+             if r.get('expected_status') in {'ANSWERABLE', 'NEED_MORE_FACTS', 'INSUFFICIENT_EVIDENCE'}
+             and r.get('status_score_eligible', True)]
+    pairs = [(a, b) for a, b in pairs if b is not None]
+    if not pairs:
+        return {'answerability_accuracy': None, 'answerability_macro_f1': None, 'answerability_scored': 0}
+    labels = sorted({label for pair in pairs for label in pair})
+    f1 = []
+    for label in labels:
+        tp = sum(a == label and b == label for a, b in pairs)
+        fp = sum(a != label and b == label for a, b in pairs)
+        fn = sum(a == label and b != label for a, b in pairs)
+        f1.append(2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0)
+    return {'answerability_accuracy': mean([a == b for a, b in pairs]),
+            'answerability_macro_f1': mean(f1), 'answerability_scored': len(pairs)}
+
+
 class ResourceSampler:
     """Sample process-tree RSS. GPU is DEVICE-wide, never mislabelled per call."""
     def __init__(self, interval=.2):
@@ -493,6 +523,7 @@ def report_runs(dirs, out):
                      'ai_judge_errors': sum(r.get('judge', {}).get('status') == 'ERROR' for r in good),
                      'na_reasons': sorted({r.get('reason', 'UNSPECIFIED') for r in rs if r['status'] == 'N/A'})}
             entry.update({k: mean(macro(good, k).values()) for k in metric_names})
+            entry.update(answerability_scores([r for r in good if r.get('metrics', {}).get('disposition_match') is not None]))
             entry['metric_query_ci95'] = {k: ci(macro(good, k).values()) for k in metric_names}
             entry['metric_scored_queries'] = {k: len(macro(good, k)) for k in metric_names}
             table.append(entry)
@@ -522,7 +553,8 @@ def report_runs(dirs, out):
             names = {k for r in good for k in r.get('metrics', {})}
             by_category.append({'run': entry['run'], 'method': entry['method'], 'category': category,
                 'attempts': len(subset), 'successes': len(good), 'unique_queries': len({r['id'] for r in good}),
-                **{name: mean(macro(good, name).values()) for name in names}})
+                **{name: mean(macro(good, name).values()) for name in names},
+                **answerability_scores([r for r in good if r.get('metrics', {}).get('disposition_match') is not None])})
     csv_write(out / 'by_category.csv', by_category)
     dump(out / 'component_exposure.json', [{k: r.get(k) for k in ('id', 'method', 'repeat', 'run')} |
         {'exposure': r.get('result', {}).get('component_exposure'), 'llm_calls': r.get('llm_calls')}
@@ -593,6 +625,7 @@ def base_parser(description):
     run = sub.add_parser('run')
     run.add_argument('--bundle', required=True); run.add_argument('--config', required=True); run.add_argument('--out', required=True)
     run.add_argument('--methods', nargs='+', default=['all']); run.add_argument('--task', choices=['retrieval', 'qa'], default='retrieval')
+    run.add_argument('--categories', nargs='+', help='Exact Gold category names to include; selection is frozen in the run manifest')
     run.add_argument('--resume', action='store_true'); run.add_argument('--retry-errors', action='store_true')
     run.add_argument('--retry-error-codes',nargs='+',help='Retry only ERROR records with these provider codes')
     run.add_argument('--allow-llm', action='store_true'); run.add_argument('--allow-draft', action='store_true')
@@ -637,9 +670,11 @@ def execute(args, baseline=False):
     if args.repeats < 1 or args.k < 1 or args.k > settings.get('candidate_k', 30) or (args.limit is not None and args.limit < 1):
         raise ValueError('Positive repeats/limit; K must be inside the candidate pool')
     available = BASELINES if baseline else RETRIEVAL if args.task == 'retrieval' else ABLATIONS
+    if not baseline and args.task == 'qa' and 'legalrag' in args.methods:
+        available = (*available, 'legalrag')
     if baseline and args.task == 'retrieval':
-        from adapters import GEMINI_QA_BASELINES
-        available = tuple(method for method in available if method not in GEMINI_QA_BASELINES)
+        from adapters import DIRECT_QA_BASELINES
+        available = tuple(method for method in available if method not in DIRECT_QA_BASELINES)
     methods = list(available) if args.methods == ['all'] else args.methods
     if set(methods) - set(available) or len(methods) != len(set(methods)):
         raise ValueError('Invalid or duplicate methods: ' + ','.join(methods))
@@ -648,6 +683,12 @@ def execute(args, baseline=False):
     max_new=getattr(args,'max_new_questions',None)
     if max_new is not None and (type(max_new) is not int or max_new<1):raise ValueError('max-new-questions must be positive')
     selected = [r for r in questions if args.task != 'retrieval' or r.get('retrieval_eligible', True)]
+    if args.categories:
+        wanted = set(args.categories)
+        unknown = wanted - {str(r.get('category') or '') for r in questions}
+        if unknown:
+            raise ValueError('Unknown categories: ' + ','.join(sorted(unknown)))
+        selected = [r for r in selected if r.get('category') in wanted]
     # One frozen selection for every method. Limit follows sorted IDs, never
     # selection by which method answered correctly. Record exact IDs below.
     selected = sorted(selected, key=lambda r: r['id'])[:args.limit]
@@ -670,7 +711,7 @@ def execute(args, baseline=False):
             raise ValueError('Common reader and ONLINE primary generation time budgets differ')
     env = environment()
     compare = {'protocol': VERSION, 'corpus': manifest['corpus_jsonl_sha256'], 'gold': manifest['questions_sha256'],
-               'ids': [r['id'] for r in selected], 'task': args.task, 'k': args.k, 'repeats': args.repeats, 'seed': args.seed,
+               'ids': [r['id'] for r in selected], 'categories': sorted(set(args.categories or [])), 'task': args.task, 'k': args.k, 'repeats': args.repeats, 'seed': args.seed,
                'settings': {k: v for k, v in settings.items() if k not in ('cache', 'bundle_corpus', 'baselines', 'online_config')},
                'effective_online': {k: v for k, v in effective.items() if k not in ('cache_dir', 'trace_dir', 'artifact_source')},
                'hardware': comparison_hardware(env,settings.get('hardware_comparison_scope','EXACT_DEVICE')),
@@ -747,7 +788,8 @@ def execute(args, baseline=False):
                         paused = 'UPSTREAM_CAPACITY_DURING_INITIALIZATION'
                 for question in pending:
                     r = {'id': question['id'], 'question': question['question'], 'query_date': question['query_date'],
-                         'category': question.get('category'), 'method': method, 'repeat': repeat + 1,
+                         'category': question.get('category'), 'expected_status': question.get('expected_status'),
+                         'status_score_eligible': question.get('status_score_eligible', True), 'method': method, 'repeat': repeat + 1,
                          'status': 'OK', 'metrics': {}, 'elapsed_ms': None}
                     if unavailable:
                         r.update(status='ERROR' if unavailable == 'INITIALIZATION_ERROR' else 'N/A', reason=unavailable)

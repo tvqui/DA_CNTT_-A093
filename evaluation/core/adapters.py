@@ -14,8 +14,9 @@ RETRIEVAL = ('bm25', 'dense', 'hybrid', 'hybrid_rerank', 'hybrid_graph', 'hybrid
 ABLATIONS = ('full', 'without_bm25', 'without_dense', 'without_graph', 'without_researcher',
              'without_auditor', 'without_adjudicator', 'without_reranker', 'without_review')
 GEMINI_QA_BASELINES = ('gemini_direct', 'gemini_same_evidence')
-BASELINES = ('naive_bm25', 'naive_dense', 'naive_hybrid', *GEMINI_QA_BASELINES,
-             'lightrag', 'hipporag2', 'graphrag', 'raptor', 'legalgraphrag_vi')
+DIRECT_QA_BASELINES = ('qwen_direct', *GEMINI_QA_BASELINES)
+BASELINES = ('naive_bm25', 'naive_dense', 'naive_hybrid', *DIRECT_QA_BASELINES,
+             'lightrag', 'hipporag2', 'g_retriever', 'graphrag', 'raptor', 'legalgraphrag_vi')
 
 
 def release_memory():
@@ -283,7 +284,7 @@ def reader(settings):
 
 
 class CommonReader:
-    """Controlled Gemini answer generation with zero or retrieved evidence."""
+    """Controlled model answer generation with zero or retrieved evidence."""
     def __init__(self, retriever, settings, corpus, *, direct=False, hide_question_metadata=False):
         self.retriever, self.settings, self.corpus = retriever, settings, corpus
         self.direct = direct
@@ -292,7 +293,7 @@ class CommonReader:
 
     def prepare(self):
         result = self.retriever.prepare()
-        protocol = ('GEMINI_DIRECT_PARAMETRIC_ONLY' if self.direct
+        protocol = ('PARAMETRIC_ONLY' if self.direct
                     else 'RETRIEVER_PLUS_COMMON_READER_NOT_NATIVE_FRAMEWORK_QA')
         return {**result, 'qa_protocol': protocol,
                 'reader': self.settings['reader'],
@@ -460,17 +461,22 @@ class ExternalAdapter:
 def create(method, task, settings, manifest, corpus, out, baseline=False):
     Path(out).mkdir(parents=True, exist_ok=True)
     if not baseline:
-        return RetrievalAdapter(method, settings, manifest, out) if task == 'retrieval' else ProjectAdapter(method, settings, manifest, out)
-    if method in GEMINI_QA_BASELINES:
+        if task == 'retrieval':
+            return RetrievalAdapter(method, settings, manifest, out)
+        return ProjectAdapter('full' if method == 'legalrag' else method, settings, manifest, out)
+    if method in DIRECT_QA_BASELINES:
         if task != 'qa':
-            raise ValueError('Gemini direct baselines are QA-only')
-        if settings.get('reader', {}).get('provider') != 'gemini':
+            raise ValueError('Direct model baselines are QA-only')
+        provider = settings.get('reader', {}).get('provider')
+        if method == 'qwen_direct' and provider != 'ollama':
+            raise ValueError('Qwen direct baseline requires reader.provider=ollama')
+        if method in GEMINI_QA_BASELINES and provider != 'gemini':
             raise ValueError('Gemini direct baselines require reader.provider=gemini')
-        if not os.environ.get('GEMINI_API_KEY'):
+        if method in GEMINI_QA_BASELINES and not os.environ.get('GEMINI_API_KEY'):
             raise ValueError('GEMINI_API_KEY must be set in the environment')
-        retriever = (NoEvidenceRetriever() if method == 'gemini_direct'
+        retriever = (NoEvidenceRetriever() if method in {'qwen_direct', 'gemini_direct'}
                      else RetrievalAdapter('hybrid_rerank', settings, manifest, out))
-        return CommonReader(retriever, settings, corpus, direct=method == 'gemini_direct',
+        return CommonReader(retriever, settings, corpus, direct=method in {'qwen_direct', 'gemini_direct'},
                             hide_question_metadata=True)
     if method.startswith('naive_'):
         adapter = RetrievalAdapter(method.removeprefix('naive_'), settings, manifest, out)
