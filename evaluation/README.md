@@ -26,9 +26,11 @@ Cell dọn dịch vụ chỉ chạy khi kết thúc mọi phase trong phiên. Kh
 | Full, bỏ BM25/Dense/Graph/Researcher/Auditor/Adjudicator/reranker/hậu kiểm | Pipeline ONLINE trong tiến trình đo | Ablation có ghi cấu hình và dấu vết thành phần đã thực thi |
 | Naive BM25/Dense/Hybrid RAG | Retriever + một reader chung | Baseline tối giản thực, không gắn tên framework khác |
 | Gemini trực tiếp / Gemini + cùng bằng chứng | Gemini 3.1 Flash Lite; không truy xuất / top-10 Hybrid + reranker trên cùng artifact | Hai baseline QA riêng, không dùng Gold ở inference; xem mục 12 |
-| LightRAG | Adapter tùy chọn dùng `ainsert` / `aquery_data`, môi trường riêng | Đã đối chiếu API; chưa chạy end-to-end upstream trong phiên xây dựng này |
-| HippoRAG2 | Adapter tùy chọn dùng `index` / `retrieve`, ánh xạ chính xác `QuerySolution.docs` | Đã đối chiếu API; chưa chạy end-to-end upstream trong phiên này |
-| Microsoft GraphRAG, RAPTOR | Hiện **N/A** | Chưa có adapter được kiểm chứng nối context/report/summary về đúng canonical provision; không thay bằng đồ thị/tree tự chế |
+| LightRAG | Adapter upstream `ainsert` / `aquery_data`, môi trường riêng và common Qwen reader | Có tích hợp, phải pin repo, bật cấu hình và dùng embedding server đã khớp artifact |
+| HippoRAG2 | Adapter upstream `index` / `retrieve`, ánh xạ chính xác `QuerySolution.docs`, common Qwen reader | Có tích hợp, môi trường riêng; giữ Torch của Kaggle và cài dependency còn lại riêng |
+| RAPTOR | Official cluster tree builder/retriever; mỗi canonical provision là leaf, summary node mở rộng lại về leaf provisions | Có tích hợp upstream; summary/index build được tách khỏi query latency, common Qwen reader |
+| G-Retriever | Dense-prize + PCST trên legal graph của artifact, common Qwen reader | Có bản zero-shot thích nghi; **không** có GNN/soft prompt huấn luyện theo bài báo |
+| Microsoft GraphRAG | Hiện **N/A** | Chưa có adapter được kiểm chứng nối context/report/entity về canonical provision |
 | LegalGraphRAG gốc → QA Việt Nam | Hiện **N/A** | Code gốc dùng hình sự Trung Quốc, `law_to_crime`, `judge_res`, prompt en/zh; cần thích nghi thực sự, không chỉ đổi câu hỏi |
 | LegalGraphRAG gốc → chấm LJP Trung Quốc | Lệnh `original-ljp` gọi scorer gốc trên prediction thật được cung cấp | Tách hẳn khỏi bảng QA Việt Nam; chạy scorer không đồng nghĩa tái hiện toàn bài báo |
 
@@ -158,10 +160,10 @@ Hoặc thêm `--judge` vào lệnh QA để chấm sau generation. Judge dùng c
 
 `clarification_match` và `out_of_scope_match` chỉ là khớp quyết định hỏi lại/từ chối với nhãn. Hỏi lại đúng dữ kiện hay hỏi thừa/sai phải xem nội dung `clarification_questions` mà judge/chuyên gia chấm, không suy từ status. Ngày `query_date` trong bundle là thời điểm áp dụng được cấp tường minh: bộ 120 hiện tại không đo riêng khả năng tự nhận diện ngày mặc định của người dùng. Muốn đánh giá rộng cần thêm bộ lịch sử, ngày mơ hồ, câu hỏi ngoài miền và đối thoại độc lập đã duyệt.
 
-## 7. LightRAG và HippoRAG2 — chỉ bật sau khi chuẩn bị đúng
+## 7. LightRAG, HippoRAG2, RAPTOR và G-Retriever
 
-1. Clone repository chính thức tại commit đã ghi trong `repository_audit.json`; cài **venv riêng** theo requirements upstream. HippoRAG2 pin Torch/Transformers khác môi trường Kaggle hiện có, không pip install đè vào venv Pháp Điển AI.
-2. Trong `baselines.<tên>`, điền đường dẫn `repo`, `python`, `work_dir` riêng, commit thật, URL phục vụ LLM/embedding và tên biến môi trường key. Đặt `enabled=true`.
+1. Notebook [Kaggle_Topic_Model_Benchmark.ipynb](notebooks/Kaggle_Topic_Model_Benchmark.ipynb) clone LightRAG, HippoRAG2 và RAPTOR tại các commit cố định, tạo môi trường riêng, chạy embedding server đúng revision trong bundle, rồi bật các adapter. Qwen3-8B là reader chung cho các phương pháp truy xuất này.
+2. HippoRAG2 được cài trong venv riêng với Torch dùng từ Kaggle; không cài đè CUDA Torch. Mỗi phương pháp lập chỉ mục toàn corpus trước khi tính các câu QA.
 3. Embedding phải cùng trọng số/revision với `bundle/manifest.json.embedding_identity`. **Không mặc định Ollama `bge-m3` quantized = BAAI checkpoint trong artifact**. Có cầu nối đã viết sẵn, chạy trong môi trường Pháp Điển AI, giữ terminal/cell riêng hoạt động:
 
 ```powershell
@@ -179,7 +181,9 @@ python evaluation/core/evaluate_baselines.py run --bundle evaluation/core/work/b
 python evaluation/core/evaluate_baselines.py run --bundle evaluation/core/work/bundle120 --config evaluation/core/settings.local.json --out evaluation/core/results/hippo_ir_smoke --task retrieval --methods hipporag2 --limit 5 --allow-draft --allow-llm
 ```
 
-`--allow-llm` cần ngay cả retrieval vì trích xuất graph hoặc truy xuất upstream có thể gọi LLM. QA hai baseline này là **retrieval upstream + common reader**, không ghi là nguyên pipeline QA native. Thời gian xây graph nằm trong initialization, không lẫn thời gian query. Số model call HippoRAG upstream hiện N/A nếu không instrument được; tuyệt đối không gán 0.
+`--allow-llm` cần vì xây graph/tree có thể gọi LLM. QA của LightRAG, HippoRAG2 và RAPTOR là **retrieval upstream + common reader**, không phải QA native của từng framework. Thời gian xây index nằm trong initialization. Số lời gọi HippoRAG chưa instrument thì để N/A, không ghi 0.
+
+G-Retriever trong notebook là **bản zero-shot thích nghi**: dense retrieval tạo node prizes, PCST chọn connected subgraph trên legal graph của artifact, rồi Qwen đọc các provision được chọn. Bản này không có GNN/soft-prompt được huấn luyện của bài báo; không diễn giải kết quả như tái lập nguyên bản. Ghi chú `method_variant` được xuất cùng `comparison.csv`.
 
 ## 8. LegalGraphRAG gốc
 

@@ -48,7 +48,17 @@
       "embedding_base_url": "http://127.0.0.1:8801/v1", "embedding_api_key_env": "BASELINE_API_KEY",
       "embedding_model_identity": "MUST_VERIFY_MATCHING_WEIGHTS_AND_REVISION", "index_timeout_seconds": 14400},
     "graphrag": {"enabled": false},
-    "raptor": {"enabled": false},
+    "raptor": {"enabled": false, "repo": "/kaggle/working/baselines/raptor",
+      "commit": "7da1d48a7e1d7dec61a63c9d9aae84e2dfaa5767",
+      "python": "/kaggle/working/envs/raptor/bin/python",
+      "work_dir": "/kaggle/working/baseline_indexes/raptor",
+      "llm_model": "qwen3:8b", "llm_base_url": "http://127.0.0.1:11434/v1",
+      "llm_api_key_env": "BASELINE_API_KEY", "embedding_model": "BAAI/bge-m3",
+      "embedding_base_url": "http://127.0.0.1:8801/v1", "embedding_api_key_env": "BASELINE_API_KEY",
+      "embedding_dim": 1024, "embedding_model_identity": "MUST_VERIFY_MATCHING_WEIGHTS_AND_REVISION",
+      "chunk_token_size": 1200, "raptor_num_layers": 5, "raptor_cluster_top_k": 5,
+      "raptor_retrieval_top_k": 10, "raptor_max_context_tokens": 3500,
+      "summary_max_tokens": 256, "index_timeout_seconds": 14400},
     "legalgraphrag_vi": {"enabled": false}
   }
 }

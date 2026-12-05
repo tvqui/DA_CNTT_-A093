@@ -378,7 +378,7 @@ class ExternalAdapter:
         spec = settings.get('baselines', {}).get(method, {})
         if not spec.get('enabled'):
             raise NotApplicable('BASELINE_NOT_CONFIGURED_OR_NOT_ADAPTED')
-        if method not in ('lightrag', 'hipporag2'):
+        if method not in ('lightrag', 'hipporag2', 'raptor'):
             raise NotApplicable('NO_VALIDATED_CANONICAL_RETRIEVAL_ADAPTER')
         self.method, self.settings, self.spec, self.manifest = method, settings, spec, manifest
         self.out = Path(out); self.process = None
@@ -458,6 +458,94 @@ class ExternalAdapter:
         if hasattr(self, 'log'): self.log.close()
 
 
+class GRetrieverAdapter:
+    """Zero-shot G-Retriever adaptation: dense prizes + PCST on the legal graph.
+
+    This intentionally does not claim the paper's trained GNN/soft-prompt model.
+    It uses the paper's graph-subgraph selection idea with the project's graph and
+    a shared answer reader so it can be measured without training on Gold labels.
+    """
+    def __init__(self, settings, manifest, out):
+        from vn_labor_online.artifact_store import ArtifactStore
+        from vn_labor_online.retrieval import Retriever
+        self.method, self.settings = 'g_retriever', settings
+        self.cfg = config_for_bundle(settings, manifest, out)
+        self.cfg.retrieval.profile_fast_path = self.cfg.retrieval.exact_lookup = False
+        self.cfg.retrieval.dense_top_k = max(30, settings.get('candidate_k', 30))
+        self.store = ArtifactStore(self.cfg)
+        verify_store(self.store, manifest)
+        self.retriever = Retriever(self.store, self.cfg)
+        self.node_ids = [n['id'] for n in self.store.nodes]
+        self.node_index = {uid: i + 1 for i, uid in enumerate(self.node_ids)}
+        self.unit_ids = {u['unit_id'] for u in self.store.units}
+        self.edges = sorted({tuple(sorted((self.node_index[e['source']], self.node_index[e['target']])))
+                      for e in self.store.edges
+                      if e.get('source') in self.node_index and e.get('target') in self.node_index
+                      and e.get('source') != e.get('target')})
+        self.pcst = None
+
+    def prepare(self):
+        try:
+            from pcst_fast import pcst_fast
+        except ImportError as exc:
+            raise NotApplicable('PCST_FAST_NOT_INSTALLED') from exc
+        self.pcst = pcst_fast
+        self.run({'question': 'Quy định về hợp đồng lao động', 'query_date': '2026-09-15'})
+        return {'status': 'OK', 'method_variant': 'ZERO_SHOT_DENSE_PRIZES_PCST_COMMON_QWEN_READER',
+                'nodes': len(self.node_ids), 'edges': len(self.edges),
+                'warning': 'Adaptation only: no trained GNN/soft prompt from the original paper.'}
+
+    def run(self, request):
+        import numpy as np
+        from vn_labor_online.retrieval import as_evidence, temporal_filter, authority_filter
+        k = max(1, min(self.settings.get('candidate_k', 30), len(self.store.units)))
+        ranked = self.retriever.dense(request['question'], k=k)
+        if not ranked:
+            return {'retrieved_ids': [], 'llm_calls': 0,
+                    'component_exposure': {'candidate_nodes': 0, 'pcst_nodes': 0, 'pcst_edges': 0}}
+        # A virtual query root connects to dense candidate nodes. Candidate rank
+        # provides a positive prize; existing legal-graph edges carry a small cost.
+        virtual_root = 0
+        node_prizes = np.zeros(len(self.node_ids) + 1, dtype=np.float64)
+        candidate_score = {}
+        root_edges = []
+        for rank, evidence in enumerate(ranked, 1):
+            idx = self.node_index.get(evidence.unit_id)
+            if idx is None:
+                continue
+            score = float(evidence.score)
+            candidate_score[evidence.unit_id] = score
+            node_prizes[idx] = max(1.0, float(len(ranked) - rank + 1))
+            root_edges.append((virtual_root, idx))
+        if not root_edges:
+            raise ValueError('Dense candidates have no matching legal-graph nodes')
+        graph_edges = self.edges + root_edges
+        edge_costs = np.asarray([0.5] * len(self.edges) + [1.0] * len(root_edges), dtype=np.float64)
+        edge_array = np.asarray(graph_edges, dtype=np.int64)
+        vertices, selected_edges = self.pcst(edge_array, node_prizes, edge_costs,
+                                             virtual_root, 1, 'strong', 0)
+        chosen = {self.node_ids[int(v) - 1] for v in vertices if int(v) > 0}
+        ranked_ids = [e.unit_id for e in ranked if e.unit_id in chosen]
+        extras = [uid for uid in chosen if uid in self.unit_ids and uid not in candidate_score]
+        extras.sort()
+        ids = list(dict.fromkeys(ranked_ids + extras))[:self.settings.get('candidate_k', 30)]
+        if not ids:
+            ids = [e.unit_id for e in ranked[:k]]
+        evidence = [as_evidence(self.store.units_by_id[uid], 1.0, self.method, i + 1)
+                    for i, uid in enumerate(ids)]
+        evidence, _ = temporal_filter(evidence, request['query_date'], strict=False)
+        evidence, _ = authority_filter(evidence, strict=False)
+        return {'retrieved_ids': [e.unit_id for e in evidence], 'llm_calls': 0,
+                'pcst_selected_nodes': len(vertices), 'pcst_selected_edges': len(selected_edges),
+                'component_exposure': {'candidate_nodes': len(ranked), 'pcst_nodes': len(vertices),
+                                       'pcst_edges': len(selected_edges),
+                                       'method_variant': 'ZERO_SHOT_DENSE_PRIZES_PCST'}}
+
+    def close(self):
+        self.retriever = self.store = None
+        release_memory()
+
+
 def create(method, task, settings, manifest, corpus, out, baseline=False):
     Path(out).mkdir(parents=True, exist_ok=True)
     if not baseline:
@@ -480,6 +568,8 @@ def create(method, task, settings, manifest, corpus, out, baseline=False):
                             hide_question_metadata=True)
     if method.startswith('naive_'):
         adapter = RetrievalAdapter(method.removeprefix('naive_'), settings, manifest, out)
+    elif method == 'g_retriever':
+        adapter = GRetrieverAdapter(settings, manifest, out)
     else:
         adapter = ExternalAdapter(method, settings, manifest, out)
     return CommonReader(adapter, settings, corpus) if task == 'qa' else adapter

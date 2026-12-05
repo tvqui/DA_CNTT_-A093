@@ -125,7 +125,7 @@ def external_environments(settings, methods):
             'print(json.dumps({"python":sys.version,"packages":{d.metadata["Name"]:d.version for d in m.distributions()}}))')
     for method in methods:
         spec = settings.get('baselines', {}).get(method, {})
-        if not spec.get('enabled') or method not in {'lightrag', 'hipporag2'}:
+        if not spec.get('enabled') or method not in {'lightrag', 'hipporag2', 'raptor'}:
             continue
         try:
             raw = subprocess.check_output([spec['python'], '-c', code], text=True, timeout=30, stderr=subprocess.DEVNULL)
@@ -497,13 +497,18 @@ def report_runs(dirs, out):
             all_records.append({**r, 'run': str(directory), 'comparison_key': m['comparison_key']})
         for method in m['methods']:
             rs = [r for r in records if r['method'] == method]
+            init_path = directory / 'methods' / method / 'initialization.json'
+            init_record = read(init_path) if init_path.exists() else {}
+            init_details = init_record.get('details', {})
             good = [r for r in rs if r['status'] == 'OK']
             times = [r['elapsed_ms'] for r in good]
             all_times = [r['elapsed_ms'] for r in rs if r.get('elapsed_ms') is not None]
             gpu_peaks = [g for r in rs for g in (r.get('resources', {}).get('gpu_device_sampled_peaks') or [])]
             metric_names = sorted({k for r in good for k in r.get('metrics', {})})
             expected = m['scheduled_queries'] * m['repeats']
-            entry = {'run': str(directory), 'method': method, 'task': m['task'],
+            entry = {'run': str(directory), 'method': method,
+                     'method_variant': init_details.get('method_variant') or init_details.get('protocol') or init_details.get('qa_protocol'),
+                     'task': m['task'],
                      'comparison_key': m['comparison_key'], 'label_status': m['bundle']['label_status'],
                      'evaluation_scope': m['bundle']['evaluation_scope'],
                      'status': 'COMPLETE' if len(good) == expected else 'INCOMPLETE_OR_NA',

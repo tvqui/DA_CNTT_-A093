@@ -39,7 +39,8 @@ class Native:
         self.reverse = dict(zip(self.tagged, self.ids))
         self.work = Path(cfg['work_dir']); self.work.mkdir(parents=True, exist_ok=True)
         identity = {k: cfg.get(k) for k in ('method', 'commit', 'corpus_sha256', 'llm_model', 'llm_base_url',
-                   'embedding_model', 'embedding_base_url', 'embedding_model_identity', 'embedding_dim', 'chunk_token_size')}
+                   'embedding_model', 'embedding_base_url', 'embedding_model_identity', 'embedding_dim', 'chunk_token_size',
+                   'raptor_num_layers', 'raptor_cluster_top_k', 'raptor_retrieval_top_k', 'summary_max_tokens')}
         manifest = self.work / 'index_identity.json'
         if manifest.exists() and json.loads(manifest.read_text(encoding='utf-8')) != identity:
             raise ValueError('Existing index belongs to different corpus/models/config')
@@ -92,6 +93,90 @@ class Native:
             embedding_api_key_env=cfg.get('embedding_api_key_env', 'BASELINE_API_KEY'))
         self.engine.index(self.tagged)
 
+    def raptor_config(self):
+        from openai import OpenAI
+        from raptor.EmbeddingModels import BaseEmbeddingModel
+        from raptor.SummarizationModels import BaseSummarizationModel
+        cfg = self.cfg
+        class EmbeddingModel(BaseEmbeddingModel):
+            def __init__(inner):
+                inner.client = OpenAI(base_url=cfg['embedding_base_url'],
+                    api_key=os.environ.get(cfg.get('embedding_api_key_env','BASELINE_API_KEY'),'ollama'),
+                    max_retries=0, timeout=cfg.get('embedding_timeout_seconds',180))
+            def create_embedding(inner, text):
+                response = inner.client.embeddings.create(model=cfg['embedding_model'], input=[text.replace('\n',' ')])
+                return response.data[0].embedding
+        class SummarizationModel(BaseSummarizationModel):
+            def __init__(inner):
+                inner.client = OpenAI(base_url=cfg['llm_base_url'],
+                    api_key=os.environ.get(cfg.get('llm_api_key_env','BASELINE_API_KEY'),'ollama'),
+                    max_retries=0, timeout=cfg.get('llm_timeout_seconds',300))
+            def summarize(inner, context, max_tokens=150, stop_sequence=None):
+                self.calls += 1
+                response = inner.client.chat.completions.create(model=cfg['llm_model'],
+                    messages=[{'role':'system','content':'Summarize the supplied Vietnamese legal provisions faithfully. Preserve conditions, exceptions, dates, article numbers and source markers; do not add legal conclusions.'},
+                              {'role':'user','content':context}], temperature=0,
+                    max_tokens=min(int(max_tokens), int(cfg.get('summary_max_tokens',256))))
+                return response.choices[0].message.content or ''
+        from raptor.RetrievalAugmentation import RetrievalAugmentation, RetrievalAugmentationConfig
+        embedding = EmbeddingModel(); summarizer = SummarizationModel()
+        config = RetrievalAugmentationConfig(embedding_model=embedding, summarization_model=summarizer,
+            tb_num_layers=int(cfg.get('raptor_num_layers',4)), tb_max_tokens=int(cfg.get('raptor_chunk_tokens',1200)),
+            tb_top_k=int(cfg.get('raptor_cluster_top_k',5)), tb_summarization_length=int(cfg.get('summary_max_tokens',256)),
+            tr_top_k=int(cfg.get('raptor_retrieval_top_k',10)), tr_context_embedding_model='EMB')
+        return RetrievalAugmentation(config=config)
+
+    def save_raptor_tree(self, tree):
+        """Store tree metadata and numeric arrays without loading arbitrary pickle files."""
+        import numpy as np
+        all_nodes = sorted(tree.all_nodes.items())
+        directory = self.work / 'raptor_tree'; directory.mkdir(parents=True, exist_ok=True)
+        metadata = {'schema':1, 'num_layers':tree.num_layers,
+            'root_indices':[n.index for n in tree.root_nodes],
+            'leaf_indices':[n.index for n in tree.leaf_nodes.values()],
+            'layers':[[n.index for n in layer] for _,layer in sorted(tree.layer_to_nodes.items())],
+            'nodes':[{'index':int(index),'text':node.text,'children':sorted(int(x) for x in node.children)}
+                     for index,node in all_nodes]}
+        vectors=np.asarray([node.embeddings['EMB'] for _,node in all_nodes],dtype=np.float32)
+        np.savez_compressed(directory/'embeddings.npz',vectors=vectors)
+        (directory/'tree.json').write_text(json.dumps(metadata,ensure_ascii=False),encoding='utf-8')
+
+    def load_raptor_tree(self):
+        import numpy as np
+        from raptor.tree_structures import Node, Tree
+        directory=self.work/'raptor_tree'; metadata=json.loads((directory/'tree.json').read_text(encoding='utf-8'))
+        if metadata.get('schema')!=1: raise ValueError('Unsupported RAPTOR cache schema')
+        with np.load(directory/'embeddings.npz',allow_pickle=False) as arrays: vectors=arrays['vectors']
+        specs=metadata['nodes']
+        if len(specs)!=len(vectors) or len(specs)!=len({x['index'] for x in specs}):
+            raise ValueError('RAPTOR cache node/vector count mismatch')
+        all_nodes={spec['index']:Node(spec['text'],spec['index'],set(spec['children']),{'EMB':vectors[i]})
+                   for i,spec in enumerate(specs)}
+        leaves={i:all_nodes[i] for i in metadata['leaf_indices']}
+        layers={i:[all_nodes[j] for j in ids] for i,ids in enumerate(metadata['layers'])}
+        return Tree(all_nodes,{i:all_nodes[i] for i in metadata['root_indices']},leaves,metadata['num_layers'],layers)
+
+    def build_raptor(self):
+        from raptor.tree_structures import Tree
+        import copy
+        engine=self.raptor_config()
+        cache=self.work/'raptor_tree'/'tree.json'
+        if cache.exists() and (self.work/'raptor_tree'/'embeddings.npz').exists():
+            engine.tree=self.load_raptor_tree()
+            from raptor.tree_retriever import TreeRetriever
+            engine.retriever=TreeRetriever(engine.tree_retriever_config,engine.tree)
+        else:
+            # Each canonical legal provision is a RAPTOR leaf, preserving a direct
+            # one-to-one leaf ID for later evidence expansion and qrel scoring.
+            leaves=engine.tree_builder.multithreaded_create_leaf_nodes(self.texts)
+            layer_to_nodes={0:list(leaves.values())}; all_nodes=copy.deepcopy(leaves)
+            roots=engine.tree_builder.construct_tree(leaves,all_nodes,layer_to_nodes)
+            engine.tree=Tree(all_nodes,roots,leaves,engine.tree_builder.num_layers,layer_to_nodes)
+            from raptor.tree_retriever import TreeRetriever
+            engine.retriever=TreeRetriever(engine.tree_retriever_config,engine.tree)
+            self.save_raptor_tree(engine.tree)
+        self.engine=engine
+
     @staticmethod
     def local_dummy_key(url, name):
         from urllib.parse import urlsplit
@@ -108,16 +193,19 @@ class Native:
             self.loop.run_until_complete(self.build_light())
         elif self.cfg['method'] == 'hipporag2':
             self.build_hippo()
+        elif self.cfg['method'] == 'raptor':
+            self.build_raptor()
         else:
             raise ValueError('No verified native retrieval API adapter')
         packages = {}
-        for name in ('lightrag-hku', 'hipporag', 'openai', 'numpy', 'torch', 'transformers'):
+        for name in ('lightrag-hku', 'hipporag', 'openai', 'numpy', 'torch', 'transformers', 'tiktoken', 'scikit-learn', 'umap-learn'):
             try: packages[name] = importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError: pass
         return {'status': 'OK', 'units_indexed': len(self.ids), 'index_build_ms': (time.perf_counter() - start) * 1000,
-                'index_llm_calls': self.calls if self.cfg['method'] == 'lightrag' else None,
+                'index_llm_calls': self.calls if self.cfg['method'] in {'lightrag','raptor'} else None,
                 'worker_python': sys.version, 'worker_packages': packages,
-                'protocol': 'UPSTREAM_RETRIEVAL_COMMON_READER_QA_NOT_NATIVE_QA'}
+                'protocol': 'UPSTREAM_RETRIEVAL_COMMON_READER_QA_NOT_NATIVE_QA',
+                'method_variant': 'OFFICIAL_RAPTOR_TREE_CANONICAL_PROVISION_LEAVES' if self.cfg['method']=='raptor' else 'UPSTREAM_RETRIEVAL_COMMON_READER'}
 
     def retrieve(self, request, k):
         # Identical dated/authority filtering is applied in parent after mapping.
@@ -141,18 +229,47 @@ class Native:
                     continue
                 if uid not in ids: ids.append(uid)
             calls = self.calls - before
-        else:
+        elif self.cfg['method'] == 'hipporag2':
             values = self.engine.retrieve([query], num_to_retrieve=k)
             if isinstance(values, tuple): values = values[0]
             docs = values[0].docs
             ids = [self.reverse[text] for text in docs if text in self.reverse]
             unmapped = sum(text not in self.reverse for text in docs)
             calls = None  # Upstream OpenIE/retrieval calls not instrumented by us.
+        else:
+            nodes, _ = self.engine.retriever.retrieve_information_collapse_tree(query,
+                int(self.cfg.get('raptor_retrieval_top_k',10)), int(self.cfg.get('raptor_max_context_tokens',3500)))
+            # Keep the upstream ranking order while expanding summary nodes to
+            # canonical provision leaves. Sorting all selected leaves by corpus
+            # position would discard RAPTOR's relevance ranking before reader_k.
+            leaf_to_unit = {int(index): self.ids[int(index)] for index in self.engine.tree.leaf_nodes
+                            if 0 <= int(index) < len(self.ids)}
+            if len(leaf_to_unit) != len(self.engine.tree.leaf_nodes):
+                raise ValueError('RAPTOR leaf IDs do not match the canonical corpus order')
+            ordered_leaf_ids=[]; seen_leaves=set()
+            for selected_node in nodes:
+                stack=[int(selected_node.index)]
+                visited=set()
+                while stack:
+                    index=stack.pop()
+                    if index in visited: continue
+                    visited.add(index)
+                    node=self.engine.tree.all_nodes[index]
+                    if not node.children:
+                        uid=leaf_to_unit.get(index)
+                        if uid is None:
+                            raise ValueError('RAPTOR selected an unknown canonical leaf')
+                        if uid not in seen_leaves:
+                            seen_leaves.add(uid); ordered_leaf_ids.append(uid)
+                    else:
+                        stack.extend(sorted((int(child) for child in node.children), reverse=True))
+            ids=ordered_leaf_ids[:k]; unmapped=0; calls=0
         if unmapped:
             raise ValueError('Native source mapping incomplete; no approximate qrel matching allowed')
         return {'status': 'OK', 'retrieved_ids': list(dict.fromkeys(ids)), 'llm_calls': calls,
                 'component_exposure': {'native_method': self.cfg['method'], 'retrieval_llm_calls': calls},
-                'retrieval_protocol': 'NATIVE_GRAPH_RETRIEVAL_CANONICAL_UNIT_MAPPING'}
+                'retrieval_protocol': ('RAPTOR_TREE_RETRIEVAL_CANONICAL_LEAF_MAPPING'
+                    if self.cfg['method']=='raptor' else 'NATIVE_GRAPH_RETRIEVAL_CANONICAL_UNIT_MAPPING')}
 
 
 def main():

@@ -20,10 +20,10 @@ Hướng dẫn này dùng Gold 120 v0.2, lọc bỏ chủ đề có tối đa 5 
 | Qwen3-8B | `qwen_direct` | Model Qwen3:8B, không truy xuất |
 | Gemini 3.5 Flash Lite | `gemini_direct` | API Gemini, không truy xuất; cần `GEMINI_API_KEY` |
 | Naive RAG | `naive_hybrid` | Hybrid BM25 + dense và reader Qwen3:8B |
-| LightRAG | `lightrag` | Chỉ chạy khi cài adapter/repo/môi trường riêng và bật cấu hình |
-| HippoRAG2 | `hipporag2` | Chỉ chạy khi cài adapter/repo/môi trường riêng và bật cấu hình |
-| G-Retriever | `g_retriever` | N/A hiện tại: chưa có adapter đã kiểm chứng |
-| RAPTOR | `raptor` | N/A hiện tại: chưa có adapter đã kiểm chứng |
+| LightRAG | `lightrag` | Adapter upstream, môi trường riêng, index toàn corpus, Qwen reader chung |
+| HippoRAG2 | `hipporag2` | Adapter upstream, môi trường riêng, ánh xạ passage chính xác, Qwen reader chung |
+| G-Retriever | `g_retriever` | Bản zero-shot thích nghi: dense node prizes + PCST trên legal graph, Qwen reader chung; không có GNN/soft prompt huấn luyện của bài báo |
+| RAPTOR | `raptor` | Official tree builder/retriever; mỗi provision là leaf và node được ánh xạ về các provision con, Qwen reader chung |
 | LegalRAG | `legalrag` trong runner dự án | Pipeline LegalRAG hiện tại với Qwen3-8B |
 
 Các phương pháp N/A được giữ thành dòng để báo cáo minh bạch, không tính là điểm 0. `naive_hybrid` là một cấu hình RAG cụ thể; cần ghi rõ lựa chọn này trong báo cáo, không khái quát thành mọi kiểu Naive RAG.
@@ -97,6 +97,10 @@ Tải xuống `report/comparison.csv`, `report/by_category.csv`, `report/per_que
 
 Các run dùng model/provider/settings khác nhau có `comparison_key` khác nhau nên không tạo paired delta giữa chúng. Chỉ đọc điểm trung bình, Acc/F1 và số câu được chấm của từng dòng; không gộp các run khác giao thức thành một nhóm so sánh cặp. `INSUFFICIENT_EVIDENCE` được chấm như lớp riêng; số câu được tính sẽ có ở cột `answerability_scored`.
 
-## Giới hạn adapter hiện tại
+## Tích hợp và giới hạn
 
-Runner có cầu nối cho LightRAG và HippoRAG2 nhưng mặc định tắt, cần repo upstream đã pin commit, môi trường Python riêng và cấu hình embedding tương thích. G-Retriever và RAPTOR chưa có adapter canonical cho corpus này. Không bật các phương pháp này chỉ để tránh N/A: cần triển khai và kiểm chứng adapter trước. Kaggle miễn phí/quota giới hạn không bao gồm phí API Gemini; dùng API Gemini có thể phát sinh chi phí theo tài khoản/model.
+Notebook clone các repository tại commit đã pin, cài môi trường riêng cho LightRAG, HippoRAG2 và RAPTOR, khởi chạy embedding server từ đúng revision trong artifact, rồi chạy từng phương pháp trên toàn corpus. Thời gian build index được ghi riêng khỏi thời gian truy vấn. Các adapter và dependency chưa được chạy end-to-end trên Kaggle trong môi trường người dùng; cần xem `initialization.json`, log và trạng thái ERROR/N/A sau lần chạy đầu.
+
+G-Retriever chạy bản thích nghi zero-shot: dense scores thành node prizes, PCST tạo subgraph trên graph pháp luật hiện có, và Qwen dùng chung để trả lời. Bản này không gồm mô hình GNN/soft prompt đã huấn luyện theo bài báo. Không gọi đó là tái lập đầy đủ G-Retriever.
+
+Kaggle có quota giới hạn; build LightRAG/HippoRAG2/RAPTOR trên toàn corpus có thể lâu và gọi nhiều lượt Qwen. Lời gọi Gemini trong baseline và fallback LegalRAG có thể phát sinh phí API theo tài khoản/model.
