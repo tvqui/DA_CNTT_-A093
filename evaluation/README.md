@@ -1,6 +1,6 @@
 # Bộ đo thống nhất Pháp Điển AI và đối chứng
 
-Benchmark 101 câu theo chủ đề lao động trên Kaggle (Qwen3-8B, Gemini 3.5 Flash Lite, RAG và LegalRAG): [hướng dẫn chạy và bảng chủ đề](core/TOPIC_MODEL_BENCHMARK.md).
+Benchmark 101 câu theo chủ đề lao động trên Kaggle (Qwen3-8B, Gemini 3.1 Flash-Lite, RAG và LegalRAG): [hướng dẫn chạy và bảng chủ đề](core/TOPIC_MODEL_BENCHMARK.md).
 
 Hai điểm vào chính: **`evaluate_project.py`** đo Pháp Điển AI; **`evaluate_baselines.py`** đo đối chứng. Chạy từ thư mục gốc `legal-agentic-rag`. Toàn bộ mã mới nằm ở đây; không sửa pipeline chính hoặc repository đối chứng. Các phần Gold, ghim revision embedding và truy xuất đã kiểm chứng được tái sử dụng từ `evaluation/suite` — cần cả thư mục, không chỉ chép hai file Python.
 

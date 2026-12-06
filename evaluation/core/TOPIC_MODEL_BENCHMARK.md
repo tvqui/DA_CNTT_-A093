@@ -18,7 +18,7 @@ Hướng dẫn này dùng Gold 120 v0.2, lọc bỏ chủ đề có tối đa 5 
 | Dòng bảng | Cách chạy trong runner hiện có | Trạng thái |
 |---|---|---|
 | Qwen3-8B | `qwen_direct` | Model Qwen3:8B, không truy xuất |
-| Gemini 3.5 Flash Lite | `gemini_direct` | API Gemini, không truy xuất; cần `GEMINI_API_KEY` |
+| Gemini 3.1 Flash-Lite | `gemini_direct` | API Gemini, không truy xuất; Kaggle Secret `GEMINI_API_KEY.2` nạp vào biến môi trường `GEMINI_API_KEY` |
 | Naive RAG | `naive_hybrid` | Hybrid BM25 + dense và reader Qwen3:8B |
 | LightRAG | `lightrag` | Adapter upstream, môi trường riêng, index toàn corpus, Qwen reader chung |
 | HippoRAG2 | `hipporag2` | Adapter upstream, môi trường riêng, ánh xạ passage chính xác, Qwen reader chung |
@@ -57,7 +57,7 @@ python -u evaluation/core/evaluate_baselines.py run \
   --categories "${TOPICS[@]}" --allow-draft --allow-llm
 ```
 
-7. Chạy Gemini trực tiếp bằng bản sao `settings.gemini.example.json`, đặt reader model là `gemini-3.5-flash-lite`, `online_config` trỏ tới `evaluation/core/online_gemini_baseline.yaml`, rồi nạp `GEMINI_API_KEY` từ Kaggle Secrets vào biến môi trường. Không ghi key vào notebook hoặc settings JSON.
+7. Chạy Gemini trực tiếp bằng bản sao `settings.gemini.example.json`, đặt reader model là `gemini-3.1-flash-lite`, `online_config` trỏ tới `evaluation/core/online_gemini_baseline.yaml`, rồi nạp `GEMINI_API_KEY.2` từ Kaggle Secrets vào biến môi trường. Không ghi key vào notebook hoặc settings JSON.
 
 ```bash
 python -u evaluation/core/evaluate_baselines.py run \
